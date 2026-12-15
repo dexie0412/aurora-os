@@ -66,13 +66,13 @@ step "Checking build host"
 [ "$(uname -m)" = "x86_64" ] || die "the build host must be x86_64 (got $(uname -m)). On Apple Silicon use ./build-in-docker.sh (slow, emulated)"
 
 missing=()
-for cmd in lb debootstrap mksquashfs xorriso curl xz python3 git; do
+for cmd in lb debootstrap mksquashfs xorriso apt-ftparchive curl xz python3 git; do
   command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
 done
 if [ "${#missing[@]}" -gt 0 ]; then
   die "missing tools: ${missing[*]}
    Install them with:
-   apt-get install live-build debootstrap squashfs-tools xorriso curl xz-utils python3 python3-pil git \\
+   apt-get install live-build debootstrap squashfs-tools xorriso apt-utils curl xz-utils python3 python3-pil git \\
      isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools librsvg2-bin"
 fi
 lb_version="$(lb --version 2>/dev/null | head -n1 || true)"

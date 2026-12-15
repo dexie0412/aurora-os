@@ -122,7 +122,7 @@ If a build fails, open the run in the Actions tab; the log of the "Build the ISO
 
 ```bash
 sudo apt install live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
-     grub-pc-bin grub-efi-amd64-bin mtools dosfstools curl xz-utils git \
+     grub-pc-bin grub-efi-amd64-bin mtools dosfstools curl xz-utils git apt-utils \
      python3 python3-pil librsvg2-bin
 sudo ./build.sh                  # or: sudo ./build.sh --clean  for a from-scratch rebuild
 ```

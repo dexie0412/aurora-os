@@ -8,7 +8,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      live-build debootstrap squashfs-tools xorriso \
+      live-build debootstrap squashfs-tools xorriso apt-utils \
       isolinux syslinux-common syslinux-utils \
       grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed \
       mtools dosfstools cpio zstd xz-utils rsync \
