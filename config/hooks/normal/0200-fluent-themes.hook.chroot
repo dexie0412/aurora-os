@@ -1,0 +1,64 @@
+#!/bin/bash
+# Install the Fluent KDE theme, Fluent icon theme and Fluent cursors from
+# their official upstream GPL-3.0 repositories, pinned to exact commits.
+#
+#   Fluent-kde         https://github.com/vinceliuice/Fluent-kde          (GPL-3.0)
+#   Fluent-icon-theme  https://github.com/vinceliuice/Fluent-icon-theme   (GPL-3.0)
+#
+# Pinning is by full commit SHA-1 and verified after checkout, so the build
+# fails loudly if upstream history is rewritten.
+set -euo pipefail
+
+FLUENT_KDE_COMMIT="44794f29c89de994b0179aebabd2f5776c90d236"    # master, 2025-11-10
+FLUENT_ICONS_COMMIT="c70c2441bcf2ab8bbc267e55635c76d69f659a8b"  # tag 2026-07-27
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+fetch() {  # fetch <repo-url> <commit> <dir>
+  local url="$1" commit="$2" dir="$3" attempt
+  git init -q "$dir"
+  git -C "$dir" remote add origin "$url"
+  for attempt in 1 2 3; do
+    if git -C "$dir" fetch -q --depth 1 origin "$commit"; then break; fi
+    echo "W: fetch of $url failed (attempt $attempt), retrying..." >&2
+    sleep $((attempt * 5))
+    [ "$attempt" = 3 ] && { echo "E: could not download $url at $commit" >&2; exit 1; }
+  done
+  git -C "$dir" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  local got; got="$(git -C "$dir" rev-parse HEAD)"
+  if [ "$got" != "$commit" ]; then
+    echo "E: $url: expected commit $commit, got $got" >&2; exit 1
+  fi
+}
+
+fetch https://github.com/vinceliuice/Fluent-kde.git "$FLUENT_KDE_COMMIT" "$work/Fluent-kde"
+fetch https://github.com/vinceliuice/Fluent-icon-theme.git "$FLUENT_ICONS_COMMIT" "$work/Fluent-icon-theme"
+
+# Directories the upstream installer expects to exist when run as root
+mkdir -p /usr/share/{aurorae/themes,color-schemes,plasma/desktoptheme,plasma/look-and-feel,Kvantum,wallpapers,plasma/plasmoids,plasma/layout-templates,icons}
+
+# Rounded variant: installs Fluent-round{,-light,-dark} plasma themes,
+# aurorae decorations, FluentLight/FluentDark colour schemes and Kvantum theme.
+( cd "$work/Fluent-kde" && ./install.sh --round )
+
+# Icons: Fluent, Fluent-light, Fluent-dark into /usr/share/icons
+( cd "$work/Fluent-icon-theme" && ./install.sh -d /usr/share/icons standard )
+# Cursors: Fluent-cursors, Fluent-dark-cursors
+( cd "$work/Fluent-icon-theme/cursors" && ./install.sh )
+
+# Aurora uses its own generated wallpapers only
+rm -rf /usr/share/wallpapers/Fluent /usr/share/wallpapers/Fluent-round /usr/share/wallpapers/Fluent-round-light /usr/share/wallpapers/Fluent-round-dark
+
+# Record provenance on the image
+install -d /usr/share/doc/aurora-themes
+cat > /usr/share/doc/aurora-themes/SOURCES <<SRC
+Fluent-kde         https://github.com/vinceliuice/Fluent-kde         commit ${FLUENT_KDE_COMMIT}   GPL-3.0
+Fluent-icon-theme  https://github.com/vinceliuice/Fluent-icon-theme  commit ${FLUENT_ICONS_COMMIT} GPL-3.0
+SRC
+cp "$work/Fluent-kde/LICENSE" /usr/share/doc/aurora-themes/Fluent-kde.LICENSE
+cp "$work/Fluent-icon-theme/LICENSE" /usr/share/doc/aurora-themes/Fluent-icon-theme.LICENSE
+
+for d in /usr/share/icons/Fluent /usr/share/icons/Fluent-light /usr/share/icons/Fluent-dark /usr/share/icons/hicolor; do
+  [ -d "$d" ] && gtk-update-icon-cache -f -q "$d" 2>/dev/null || true
+done

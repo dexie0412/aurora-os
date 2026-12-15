@@ -1,0 +1,16 @@
+#!/bin/sh
+# Writes an SDDM autologin drop-in for the live user (live session only).
+set -eu
+user=aurora
+for arg in $(cat /proc/cmdline); do
+  case "$arg" in
+    username=*|live-config.username=*) user="${arg#*=}" ;;
+  esac
+done
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/50-live-autologin.conf <<CONF
+[Autologin]
+User=${user}
+Session=plasma
+Relogin=false
+CONF

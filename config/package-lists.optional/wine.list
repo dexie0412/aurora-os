@@ -1,0 +1,4 @@
+# Enabled with WITH_WINE=1 (Bottles is offered via Flathub instead)
+wine
+wine64
+winetricks

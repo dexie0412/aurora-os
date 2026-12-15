@@ -1,0 +1,12 @@
+#!/bin/sh
+# Install the Aurora Calamares configuration. It is staged in
+# /usr/share/aurora/calamares by includes.chroot and copied here, after all
+# packages are installed, so no package can overwrite it.
+set -eu
+if dpkg -s calamares-settings-debian >/dev/null 2>&1; then
+  echo "E: calamares-settings-debian got installed; check config/archives/aurora.pref.chroot" >&2
+  exit 1
+fi
+rm -rf /etc/calamares
+cp -a /usr/share/aurora/calamares /etc/calamares
+chmod 0755 /usr/libexec/aurora/*

@@ -1,0 +1,4 @@
+# Aurora ships its own Calamares configuration; keep Debian's out of the image.
+Package: calamares-settings-debian
+Pin: release *
+Pin-Priority: -1

@@ -1,0 +1,51 @@
+#!/bin/sh
+# System-wide defaults: firewall, automatic security updates, Flathub,
+# default browser, services and caches.
+set -eu
+
+# --- Firewall: ufw enabled at boot, deny incoming, allow outgoing ----------
+# (ufw can't be started inside the build chroot, so configure it statically)
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+sed -i 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/'   /etc/default/ufw
+sed -i 's/^DEFAULT_OUTPUT_POLICY=.*/DEFAULT_OUTPUT_POLICY="ACCEPT"/' /etc/default/ufw
+systemctl enable ufw.service
+
+# --- Automatic security updates ---------------------------------------------
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<APT
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+APT
+systemctl enable unattended-upgrades.service || true
+
+# --- Flatpak + Flathub (system-wide) ----------------------------------------
+if ! flatpak remotes --system | grep -q '^flathub'; then
+  flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+    || echo "W: could not add Flathub now; aurora-firstboot will retry on first boot" >&2
+fi
+
+# --- Default browser ---------------------------------------------------------
+update-alternatives --set x-www-browser /usr/bin/firefox-esr 2>/dev/null || true
+update-alternatives --set gnome-www-browser /usr/bin/firefox-esr 2>/dev/null || true
+
+# --- Services -----------------------------------------------------------------
+systemctl enable NetworkManager.service
+systemctl enable cups.service || true
+systemctl enable open-vm-tools.service || true
+systemctl enable sddm.service
+systemctl enable aurora-firstboot.service
+systemctl enable aurora-live-autologin.service
+systemctl set-default graphical.target
+
+# zram swap: half of RAM, zstd
+if [ -f /etc/default/zramswap ]; then
+  sed -i -e 's/^#\?ALGO=.*/ALGO=zstd/' -e 's/^#\?PERCENT=.*/PERCENT=50/' /etc/default/zramswap
+fi
+
+# Wayland is the default Plasma session (X11 stays selectable in SDDM)
+mkdir -p /etc/sddm.conf.d
+
+# Icon and desktop caches for files added through includes.chroot
+gtk-update-icon-cache -f -q /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database -q /usr/share/applications 2>/dev/null || true
+chmod 0755 /usr/bin/aurora-* /usr/libexec/aurora/* 2>/dev/null || true

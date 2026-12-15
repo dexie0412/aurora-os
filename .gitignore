@@ -1,0 +1,21 @@
+# live-build working state
+/.build/
+/cache/
+/chroot/
+/binary/
+/chroot.*
+/binary.*
+/config/binary
+/config/bootstrap
+/config/chroot
+/config/common
+/config/source
+/config/bootloaders/
+/config/package-lists/zz-optional.list.chroot
+*.iso
+*.contents
+*.files
+*.packages
+*.zsync
+build.log
+/out/

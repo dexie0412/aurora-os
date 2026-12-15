@@ -1,0 +1,8 @@
+#!/bin/sh
+# Calamares (host side): bind-mount the live medium into the target.
+set -eu
+ROOT="${1:?target root missing}"
+MEDIUM=/run/live/medium
+[ -d "$MEDIUM/pool" ] || { echo "E: no package pool on the live medium ($MEDIUM/pool)" >&2; exit 1; }
+mkdir -p "$ROOT/media/aurora-pool"
+mountpoint -q "$ROOT/media/aurora-pool" || mount --bind "$MEDIUM" "$ROOT/media/aurora-pool"

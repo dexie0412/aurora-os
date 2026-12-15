@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Aurora OS project"
+            }
+        ],
+        "Id": "Aurora",
+        "License": "CC0-1.0",
+        "Name": "Aurora Bloom"
+    }
+}

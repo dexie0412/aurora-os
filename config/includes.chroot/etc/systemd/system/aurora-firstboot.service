@@ -1,0 +1,13 @@
+[Unit]
+Description=Aurora OS first boot setup (Flathub remote)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/aurora/firstboot-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/aurora/firstboot
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

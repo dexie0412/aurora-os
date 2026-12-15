@@ -1,0 +1,40 @@
+#!/bin/sh
+# Calamares (inside the target): turn the copied live image into a normal
+# installed system.
+set -eu
+
+# Live-only bits
+systemctl disable aurora-live-autologin.service 2>/dev/null || true
+rm -f /etc/systemd/system/aurora-live-autologin.service \
+      /usr/libexec/aurora/live-autologin \
+      /etc/sddm.conf.d/50-live-autologin.conf \
+      /etc/xdg/autostart/aurora-live-installer.desktop \
+      /usr/libexec/aurora/live-installer-icon \
+      /usr/share/applications/aurora-install.desktop \
+      /usr/bin/aurora-install \
+      /usr/share/icons/hicolor/scalable/apps/aurora-install.svg
+rm -rf /etc/calamares /usr/share/aurora/calamares
+
+# Clean Debian sources for the installed system (deb822 format)
+
+cat > /etc/apt/sources.list.d/debian.sources <<SRC
+Types: deb
+URIs: http://deb.debian.org/debian/
+Suites: trixie trixie-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.debian.org/debian-security/
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+SRC
+printf '# Aurora OS uses /etc/apt/sources.list.d/debian.sources\n' > /etc/apt/sources.list
+
+# Let the first-boot service run once on the new system
+rm -f /var/lib/aurora/firstboot-done
+systemctl enable aurora-firstboot.service 2>/dev/null || true
+
+gtk-update-icon-cache -f -q /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database -q /usr/share/applications 2>/dev/null || true

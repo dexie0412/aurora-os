@@ -1,0 +1,52 @@
+# Aurora OS GRUB theme (original work, CC0 1.0). Fonts are generated at build
+# time by config/hooks/normal/0500-grub-theme.hook.chroot.
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0a0f2c"
+terminal-font: "DejaVu Sans Regular 14"
+terminal-box: "select_*.png"
+
++ image {
+    left = 50%-64
+    top = 14%
+    file = "logo.png"
+}
+
++ label {
+    left = 0
+    top = 14%+150
+    width = 100%
+    align = "center"
+    text = "Aurora OS"
+    font = "DejaVu Sans Bold 24"
+    color = "#e8f0ff"
+}
+
++ boot_menu {
+    left = 30%
+    top = 40%
+    width = 40%
+    height = 40%
+    item_font = "DejaVu Sans Regular 16"
+    item_color = "#b9c3dc"
+    selected_item_font = "DejaVu Sans Regular 16"
+    selected_item_color = "#ffffff"
+    item_height = 40
+    item_padding = 12
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ label {
+    id = "__timeout__"
+    left = 0
+    top = 90%
+    width = 100%
+    align = "center"
+    text = "Starting the selected entry in %d seconds"
+    font = "DejaVu Sans Regular 14"
+    color = "#8f9bb8"
+}

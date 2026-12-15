@@ -1,0 +1,14 @@
+[General]
+ShowFullPath=false
+ShowSpaceInfo=true
+RememberOpenedTabs=false
+Version=202
+
+[MainWindow]
+MenuBar=Disabled
+
+[DetailsMode]
+PreviewSize=22
+
+[IconsMode]
+PreviewSize=64

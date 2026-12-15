@@ -1,0 +1,63 @@
+#!/bin/bash
+# Aurora OS first-login helper (runs once per user from XDG autostart).
+#
+# The default desktop comes from the declarative files in /etc/skel/.config.
+# This script is the fallback: it applies the Aurora look-and-feel package
+# (colours, icons, cursors, window decoration, splash) and, only if the
+# taskbar layout did not come up as expected, resets the panel layout from the
+# package's layout script.
+#
+#   aurora-firstlogin            normal run (no-op after the first time)
+#   aurora-firstlogin --force    run again
+#   aurora-firstlogin --dark     run again and switch to the dark variant
+set -uo pipefail
+
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+marker="$cfg/aurora/firstlogin-done"
+log="${XDG_CACHE_HOME:-$HOME/.cache}/aurora-firstlogin.log"
+mkdir -p "$(dirname "$marker")" "$(dirname "$log")"
+exec >>"$log" 2>&1
+echo "=== $(date -Is) aurora-firstlogin $*"
+
+lnf="org.aurora.desktop"
+force=0
+for a in "$@"; do
+  case "$a" in
+    --force) force=1 ;;
+    --dark)  force=1; lnf="org.aurora.desktop.dark" ;;
+  esac
+done
+[ -e "$marker" ] && [ "$force" = 0 ] && { echo "already done"; exit 0; }
+
+plasma_eval() {
+  gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+    --method org.kde.PlasmaShell.evaluateScript "$1" 2>/dev/null
+}
+
+# Wait up to 60 s for plasmashell to be on the session bus
+for _ in $(seq 1 60); do
+  gdbus introspect --session --dest org.kde.plasmashell --object-path /PlasmaShell >/dev/null 2>&1 && break
+  sleep 1
+done
+
+check='var ok=false; panels().forEach(function(p){ p.widgets().forEach(function(w){ if (w.type=="org.kde.plasma.icontasks") ok=true; }); }); print(ok ? "AURORA_LAYOUT_OK" : "AURORA_LAYOUT_MISSING");'
+result="$(plasma_eval "$check" || true)"
+echo "layout check: ${result:-<no answer>}"
+
+args=(--apply "$lnf")
+if [[ "$result" != *AURORA_LAYOUT_OK* ]]; then
+  echo "layout missing -> resetting from look-and-feel package"
+  args+=(--resetLayout)
+fi
+plasma-apply-lookandfeel "${args[@]}" || echo "plasma-apply-lookandfeel failed"
+
+# Colour scheme and wallpaper explicitly, in case the package apply was partial
+if [ "$lnf" = "org.aurora.desktop.dark" ]; then
+  plasma-apply-colorscheme FluentDark || true
+else
+  plasma-apply-colorscheme FluentLight || true
+fi
+plasma-apply-wallpaperimage /usr/share/wallpapers/Aurora || true
+
+touch "$marker"
+echo "done"

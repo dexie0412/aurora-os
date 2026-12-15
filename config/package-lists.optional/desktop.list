@@ -1,0 +1,20 @@
+# Nice-to-have packages. scripts/check-packages.sh keeps the ones that exist
+# in the configured suite and drops the rest with a warning.
+plasma-firewall
+kde-config-flatpak
+flatpak-kcm
+fonts-inter
+dolphin-plugins
+kwalletmanager
+plasma-disks
+filelight
+kfind
+plasma-welcome
+khelpcenter
+7zip
+p7zip-full
+system-config-printer
+qt-style-kvantum
+aurorae
+libreoffice-plasma
+libreoffice-kf6

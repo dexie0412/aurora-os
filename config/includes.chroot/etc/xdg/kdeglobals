@@ -1,0 +1,7 @@
+[KDE]
+LookAndFeelPackage=org.aurora.desktop
+
+[General]
+BrowserApplication=firefox-esr.desktop
+TerminalApplication=konsole
+TerminalService=org.kde.konsole.desktop

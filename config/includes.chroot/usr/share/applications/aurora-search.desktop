@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Search
+Comment=Search apps, files, settings and the web
+Exec=krunner
+Icon=search
+Terminal=false
+StartupNotify=false
+NoDisplay=true
+Categories=Utility;

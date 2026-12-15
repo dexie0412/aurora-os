@@ -1,0 +1,6 @@
+# Packages placed in the ISO's /pool so the installer can add the right
+# bootloader package offline (EFI or BIOS) in the installed system.
+grub-efi-amd64
+grub-efi-amd64-signed
+shim-signed
+grub-pc

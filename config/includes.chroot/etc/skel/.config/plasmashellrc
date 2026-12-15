@@ -1,0 +1,11 @@
+[PlasmaViews][Panel 2]
+alignment=132
+floating=0
+panelOpacity=2
+panelVisibility=0
+
+[PlasmaViews][Panel 2][Defaults]
+thickness=48
+
+[PlasmaTransientsConfig]
+PreloadWeight=0

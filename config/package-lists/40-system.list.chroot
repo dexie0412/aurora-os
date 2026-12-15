@@ -1,0 +1,24 @@
+# Networking, audio, printing, updates, firewall
+network-manager
+pipewire
+pipewire-audio
+pipewire-pulse
+wireplumber
+cups
+cups-browsed
+unattended-upgrades
+apt-listchanges
+ufw
+# VMware guest support (vmwgfx is in the Debian kernel; Mesa provides the GL driver)
+open-vm-tools
+open-vm-tools-desktop
+xserver-xorg-video-vmware
+libgl1-mesa-dri
+mesa-vulkan-drivers
+mesa-utils
+# Bootloader tools used by the installer (meta packages come from the ISO pool)
+grub-common
+grub2-common
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr

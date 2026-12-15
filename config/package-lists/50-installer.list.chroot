@@ -1,0 +1,3 @@
+# Calamares installer (Aurora settings are copied by hook 0700; the Debian
+# settings package is pinned away in config/archives/aurora.pref.chroot)
+calamares

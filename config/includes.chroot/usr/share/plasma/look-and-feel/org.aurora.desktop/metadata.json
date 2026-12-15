@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Aurora OS project"
+            }
+        ],
+        "Category": "",
+        "Description": "Aurora Light: centered taskbar, Fluent theme and Aurora Bloom wallpaper",
+        "Id": "org.aurora.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Aurora Light",
+        "Version": "1.0",
+        "Website": "https://example.org/aurora-os"
+    },
+    "X-Plasma-APIVersion": "2"
+}

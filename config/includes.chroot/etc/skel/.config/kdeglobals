@@ -1,0 +1,27 @@
+# Aurora OS defaults. The FluentLight colour groups are appended to this file
+# at build time by config/hooks/normal/0650-skel-colors.hook.chroot.
+[General]
+ColorScheme=FluentLight
+AccentColor=61,139,255
+accentColorFromWallpaper=false
+BrowserApplication=firefox-esr.desktop
+TerminalApplication=konsole
+TerminalService=org.kde.konsole.desktop
+font=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Noto Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=Noto Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=Fluent
+
+[KDE]
+LookAndFeelPackage=org.aurora.desktop
+widgetStyle=Breeze
+SingleClick=false
+AnimationDurationFactor=0.7071067811865475
+ShowDeleteCommand=false
+
+[WM]
+activeFont=Noto Sans,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1

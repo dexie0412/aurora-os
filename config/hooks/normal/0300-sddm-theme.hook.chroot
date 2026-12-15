@@ -1,0 +1,33 @@
+#!/bin/sh
+# Build the "aurora" SDDM theme from the Plasma 6 Breeze SDDM theme (which is
+# maintained alongside Plasma, so it keeps working with SDDM's Qt 6 greeter),
+# then rebrand it with the Aurora background and logo.
+set -eu
+
+SRC=/usr/share/sddm/themes/breeze
+DST=/usr/share/sddm/themes/aurora
+ASSETS=/usr/share/sddm/themes/aurora-assets
+
+[ -d "$SRC" ] || { echo "E: $SRC missing (is sddm-theme-breeze installed?)" >&2; exit 1; }
+rm -rf "$DST"
+cp -a "$SRC" "$DST"
+cp "$ASSETS/background.png" "$DST/aurora-background.png"
+cp "$ASSETS/logo.png" "$DST/aurora-logo.png"
+
+# Breeze reads these keys from theme.conf (theme.conf.user overrides them)
+cat > "$DST/theme.conf.user" <<CONF
+[General]
+background=/usr/share/sddm/themes/aurora/aurora-background.png
+type=image
+color=#0a0f2c
+fontSize=11
+showlogo=shown
+logo=/usr/share/sddm/themes/aurora/aurora-logo.png
+showClock=true
+CONF
+
+if [ -f "$DST/metadata.desktop" ]; then
+  sed -i -e 's/^Name=.*/Name=Aurora/' \
+         -e 's/^Description=.*/Description=Aurora OS login screen (based on Breeze)/' \
+         -e 's/^Theme-Id=.*/Theme-Id=aurora/' "$DST/metadata.desktop"
+fi

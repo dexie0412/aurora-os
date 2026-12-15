@@ -1,0 +1,13 @@
+#!/bin/sh
+# One-time system setup on the first boot with a network connection.
+# Only marks itself done once everything succeeded, so it retries next boot.
+set -u
+ok=1
+if ! flatpak remotes --system 2>/dev/null | grep -q '^flathub'; then
+  flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || ok=0
+fi
+if [ "$ok" = 1 ] && ! grep -qw 'boot=live' /proc/cmdline; then
+  mkdir -p /var/lib/aurora
+  touch /var/lib/aurora/firstboot-done
+fi
+exit 0

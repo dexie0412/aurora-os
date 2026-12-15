@@ -1,0 +1,19 @@
+#!/bin/bash
+# Launch the Aurora OS installer (Calamares) from the live session.
+set -euo pipefail
+
+if ! grep -qw 'boot=live' /proc/cmdline; then
+  kdialog --title "Aurora OS" --sorry "Aurora OS is already installed on this computer." 2>/dev/null \
+    || echo "Aurora OS is already installed." >&2
+  exit 1
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+  # The live user has passwordless sudo (set up by live-config).
+  # -E keeps WAYLAND_DISPLAY / DISPLAY / XDG_RUNTIME_DIR so the window can open.
+  exec sudo -E /usr/bin/aurora-install "$@"
+fi
+
+export QT_QPA_PLATFORM="wayland;xcb"
+mkdir -p /var/log/aurora
+calamares -d "$@" 2>&1 | tee /var/log/aurora/calamares-session.log

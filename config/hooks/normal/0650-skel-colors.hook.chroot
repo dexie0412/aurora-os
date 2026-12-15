@@ -1,0 +1,18 @@
+#!/bin/sh
+# KDE applications read colours from the [Colors:*] groups in kdeglobals, not
+# from the scheme name. Copy those groups from the FluentLight scheme (installed
+# by hook 0200) into the default user profile so the very first login is
+# already correctly coloured, before any look-and-feel is applied.
+set -eu
+SCHEME=/usr/share/color-schemes/FluentLight.colors
+SKEL=/etc/skel/.config/kdeglobals
+[ -f "$SCHEME" ] || { echo "E: $SCHEME not found (hook 0200 failed?)" >&2; exit 1; }
+
+# Keep every group except [General] and [KDE], which kdeglobals already sets.
+awk '
+  /^\[/ { keep = ($0 !~ /^\[(General|KDE)\]$/) }
+  keep
+' "$SCHEME" > /tmp/aurora-colors
+printf '\n# ---- colours from %s ----\n' "$SCHEME" >> "$SKEL"
+cat /tmp/aurora-colors >> "$SKEL"
+rm -f /tmp/aurora-colors

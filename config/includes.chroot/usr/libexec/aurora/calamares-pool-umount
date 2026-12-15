@@ -1,0 +1,8 @@
+#!/bin/sh
+# Calamares (host side): undo calamares-pool-mount.
+ROOT="${1:?target root missing}"
+if mountpoint -q "$ROOT/media/aurora-pool"; then
+  umount "$ROOT/media/aurora-pool" || umount -l "$ROOT/media/aurora-pool"
+fi
+rmdir "$ROOT/media/aurora-pool" 2>/dev/null || true
+exit 0

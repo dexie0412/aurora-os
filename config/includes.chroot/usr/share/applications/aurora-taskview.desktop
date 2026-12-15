@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Task View
+Comment=Show all open windows and virtual desktops
+Exec=gdbus call --session --dest org.kde.kglobalaccel --object-path /component/kwin --method org.kde.kglobalaccel.Component.invokeShortcut Overview
+Icon=view-app-grid-symbolic
+Terminal=false
+StartupNotify=false
+NoDisplay=true
+Categories=Utility;

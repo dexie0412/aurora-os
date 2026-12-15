@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aurora first login
+Comment=Applies the Aurora look and feel once per user if the default layout is missing
+Exec=/usr/bin/aurora-firstlogin
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

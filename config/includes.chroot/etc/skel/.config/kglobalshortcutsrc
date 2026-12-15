@@ -1,0 +1,47 @@
+# Windows-style shortcuts. Format: action=active,default,description
+# Super alone opens Start (see kwinrc [ModifierOnlyShortcuts]).
+[kwin]
+Show Desktop=Meta+D,Meta+D,Peek at Desktop
+Walk Through Windows=Alt+Tab,Alt+Tab,Walk Through Windows
+Walk Through Windows (Reverse)=Alt+Shift+Tab,Alt+Shift+Tab,Walk Through Windows (Reverse)
+Overview=Meta+Tab,Meta+W,Toggle Overview
+Window Close=Alt+F4,Alt+F4,Close Window
+Window Quick Tile Left=Meta+Left,Meta+Left,Quick Tile Window to the Left
+Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right
+Window Quick Tile Top=Meta+Up,Meta+Up,Quick Tile Window to the Top
+Window Quick Tile Bottom=Meta+Down,Meta+Down,Quick Tile Window to the Bottom
+Window Quick Tile Top Left=Meta+Ctrl+Left,none,Quick Tile Window to the Top Left
+Window Quick Tile Top Right=Meta+Ctrl+Right,none,Quick Tile Window to the Top Right
+Window Quick Tile Bottom Left=Meta+Ctrl+Shift+Left,none,Quick Tile Window to the Bottom Left
+Window Quick Tile Bottom Right=Meta+Ctrl+Shift+Right,none,Quick Tile Window to the Bottom Right
+Window Maximize=Meta+PgUp,Meta+PgUp,Maximize Window
+Window Minimize=Meta+PgDown,Meta+PgDown,Minimize Window
+Window to Next Screen=Meta+Shift+Right,Meta+Shift+Right,Move Window to Next Screen
+Window to Previous Screen=Meta+Shift+Left,Meta+Shift+Left,Move Window to Previous Screen
+
+[ksmserver]
+Lock Session=Meta+L\tScreensaver,Meta+L\tScreensaver,Lock Session
+Log Out=Ctrl+Alt+Del,Ctrl+Alt+Del,Show Logout Prompt
+
+[plasmashell]
+activate application launcher=Meta\tAlt+F1,Meta\tAlt+F1,Activate Application Launcher
+show-on-mouse-pos=Meta+V,Meta+V,Show Clipboard Items at Mouse Position
+
+[services][org.kde.dolphin.desktop]
+_launch=Meta+E
+
+[services][org.kde.krunner.desktop]
+_launch=Meta+S\tAlt+Space\tAlt+F2\tSearch
+
+[services][systemsettings.desktop]
+_launch=Meta+I
+
+[services][org.kde.konsole.desktop]
+_launch=Ctrl+Alt+T
+
+[services][org.kde.plasma-systemmonitor.desktop]
+_launch=Ctrl+Shift+Esc
+
+[services][org.kde.spectacle.desktop]
+RectangularRegionScreenShot=Meta+Shift+S
+_launch=Print

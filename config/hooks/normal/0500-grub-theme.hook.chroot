@@ -1,0 +1,10 @@
+#!/bin/sh
+# Generate GRUB bitmap fonts for the Aurora GRUB theme (installed system).
+set -eu
+T=/usr/share/grub/themes/aurora
+FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+BOLD=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+[ -f "$FONT" ] || { echo "E: $FONT not found (fonts-dejavu-core)" >&2; exit 1; }
+grub-mkfont -s 14 -o "$T/dejavu_14.pf2" "$FONT"
+grub-mkfont -s 16 -o "$T/dejavu_16.pf2" "$FONT"
+grub-mkfont -s 24 -o "$T/dejavu_bold_24.pf2" "$BOLD"

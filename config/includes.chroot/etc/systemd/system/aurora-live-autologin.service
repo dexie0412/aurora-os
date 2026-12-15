@@ -1,0 +1,13 @@
+[Unit]
+Description=Aurora OS live session: log the live user in automatically
+ConditionKernelCommandLine=boot=live
+After=live-config.service
+Before=display-manager.service sddm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/aurora/live-autologin
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

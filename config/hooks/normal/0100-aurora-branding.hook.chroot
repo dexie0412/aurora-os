@@ -1,0 +1,42 @@
+#!/bin/sh
+# Aurora OS identity: os-release, issue and lsb-release.
+# ID stays compatible with Debian tooling through ID_LIKE.
+set -eu
+
+VERSION="1.0"
+
+# Divert Debian's os-release so base-files upgrades don't overwrite ours
+if ! dpkg-divert --list /usr/lib/os-release | grep -q aurora; then
+  dpkg-divert --package aurora-branding --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+fi
+cat > /usr/lib/os-release <<OSR
+PRETTY_NAME="Aurora OS ${VERSION}"
+NAME="Aurora OS"
+VERSION_ID="${VERSION}"
+VERSION="${VERSION} (based on Debian 13 trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13
+ID=aurora
+ID_LIKE=debian
+LOGO=aurora-logo
+ANSI_COLOR="38;2;61;139;255"
+HOME_URL="https://example.org/aurora-os"
+SUPPORT_URL="https://example.org/aurora-os/support"
+BUG_REPORT_URL="https://example.org/aurora-os/issues"
+OSR
+ln -sf ../usr/lib/os-release /etc/os-release
+
+for f in /etc/issue /etc/issue.net; do
+  if ! dpkg-divert --list "$f" | grep -q aurora; then
+    dpkg-divert --package aurora-branding --rename --divert "$f.debian" --add "$f"
+  fi
+done
+printf 'Aurora OS %s \\n \\l\n\n' "$VERSION" > /etc/issue
+printf 'Aurora OS %s\n' "$VERSION" > /etc/issue.net
+
+cat > /etc/lsb-release <<LSB
+DISTRIB_ID=Aurora
+DISTRIB_RELEASE=${VERSION}
+DISTRIB_CODENAME=trixie
+DISTRIB_DESCRIPTION="Aurora OS ${VERSION}"
+LSB
