@@ -57,14 +57,16 @@ jobs:
         run: docker build -t aurora-os-builder .
 
       - name: Build the ISO
+        shell: bash
         run: |
+          set -o pipefail
           docker run --rm --privileged \
             -v "$GITHUB_WORKSPACE":/src -w /src \
             -e WITH_CHROMIUM="${{ inputs.with_chromium && '1' || '0' }}" \
             -e WITH_WINE="${{ inputs.with_wine && '1' || '0' }}" \
             -e AURORA_VERSION="1.0" \
             --entrypoint /src/build.sh \
-            aurora-os-builder
+            aurora-os-builder 2>&1 | tee console.log
 
       - name: Split the ISO for the release
         id: split
@@ -112,12 +114,34 @@ jobs:
             --notes-file notes.md \
             --target "$GITHUB_SHA"
 
+      # Workflow logs need a GitHub sign-in to read, so on failure the end of
+      # the log is also published as a public pre-release named failed-<run>.
+      - name: Publish the failure log (public)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="failed-${{ github.run_number }}"
+          {
+            echo "Build ${{ github.run_number }} failed (commit ${GITHUB_SHA::7}). Last lines of the console output:"
+            echo
+            echo '```'
+            tail -n 150 console.log 2>/dev/null | cut -c1-300 || echo "(no console log)"
+            echo '```'
+          } > fail-notes.md
+          files=()
+          for f in console.log build.log; do [ -s "$f" ] && files+=("$f"); done
+          gh release create "$tag" "${files[@]}" --prerelease \
+            --title "Failed build ${{ github.run_number }} (log)" \
+            --notes-file fail-notes.md --target "$GITHUB_SHA" || true
+
       - name: Keep the build log if something failed
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: build-log
           path: |
+            console.log
             build.log
             out/build.log
           if-no-files-found: ignore
