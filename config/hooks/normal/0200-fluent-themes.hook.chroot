@@ -56,8 +56,15 @@ cat > /usr/share/doc/aurora-themes/SOURCES <<SRC
 Fluent-kde         https://github.com/vinceliuice/Fluent-kde         commit ${FLUENT_KDE_COMMIT}   GPL-3.0
 Fluent-icon-theme  https://github.com/vinceliuice/Fluent-icon-theme  commit ${FLUENT_ICONS_COMMIT} GPL-3.0
 SRC
-cp "$work/Fluent-kde/LICENSE" /usr/share/doc/aurora-themes/Fluent-kde.LICENSE
-cp "$work/Fluent-icon-theme/LICENSE" /usr/share/doc/aurora-themes/Fluent-icon-theme.LICENSE
+# Upstream names the licence file LICENSE in one repo and COPYING in the other
+for repo in Fluent-kde Fluent-icon-theme; do
+  for name in LICENSE COPYING LICENSE.md; do
+    if [ -f "$work/$repo/$name" ]; then
+      cp "$work/$repo/$name" "/usr/share/doc/aurora-themes/$repo.LICENSE"
+      break
+    fi
+  done
+done
 
 for d in /usr/share/icons/Fluent /usr/share/icons/Fluent-light /usr/share/icons/Fluent-dark /usr/share/icons/hicolor; do
   [ -d "$d" ] && gtk-update-icon-cache -f -q "$d" 2>/dev/null || true
