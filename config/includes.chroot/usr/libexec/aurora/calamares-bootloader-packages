@@ -9,32 +9,26 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 export UCF_FORCE_CONFFOLD=1
 
+if [ ! -d /sys/firmware/efi ]; then
+  echo "I: BIOS system: installing grub-pc"
+  echo "grub-pc grub-pc/install_devices_empty boolean true" | debconf-set-selections
+  # grub-pc can't be in the ISO pool (it conflicts with grub-efi-amd64 there),
+  # so get it from the network. Without a network the system still boots:
+  # Calamares installs GRUB with grub-pc-bin, which is already present; only
+  # automatic re-installation of GRUB on GRUB upgrades is missing.
+  if apt-get update && apt-get install -y --no-install-recommends grub-pc; then
+    echo "I: grub-pc installed"
+  else
+    echo "W: could not download grub-pc; continuing with grub-pc-bin" >&2
+  fi
+  exit 0
+fi
+
 POOL=/media/aurora-pool/pool
 [ -d "$POOL" ] || { echo "E: $POOL not found" >&2; exit 1; }
-
 mapfile -t all_debs < <(find "$POOL" -name '*.deb' | sort)
 [ "${#all_debs[@]}" -gt 0 ] || { echo "E: no .deb files in $POOL" >&2; exit 1; }
 
-debs=()
-if [ -d /sys/firmware/efi ]; then
-  echo "I: UEFI system: installing grub-efi-amd64, signed GRUB and shim"
-  for d in "${all_debs[@]}"; do
-    case "$(basename "$d")" in
-      grub-pc_*|grub-pc-bin_*) ;;               # BIOS only
-      *) debs+=("$d") ;;
-    esac
-  done
-else
-  echo "I: BIOS system: installing grub-pc"
-  echo "grub-pc grub-pc/install_devices_empty boolean true" | debconf-set-selections
-  for d in "${all_debs[@]}"; do
-    case "$(basename "$d")" in
-      grub-efi*|shim*|mokutil_*) ;;             # UEFI only
-      *) debs+=("$d") ;;
-    esac
-  done
-fi
-
-printf 'I: installing %s\n' "${debs[@]##*/}"
-apt-get install -y --no-install-recommends --no-download \
-  -o APT::Get::AllowUnauthenticated=true "${debs[@]}"
+echo "I: UEFI system: installing grub-efi-amd64, signed GRUB and shim from the ISO"
+printf 'I: installing %s\n' "${all_debs[@]##*/}"
+apt-get install -y --no-install-recommends --no-download "${all_debs[@]}"

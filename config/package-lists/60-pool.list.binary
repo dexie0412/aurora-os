@@ -1,6 +1,8 @@
-# Packages placed in the ISO's /pool so the installer can add the right
-# bootloader package offline (EFI or BIOS) in the installed system.
+# Packages placed in the ISO's /pool so the installer can add the UEFI
+# bootloader packages offline in the installed system.
+# grub-pc (BIOS) conflicts with grub-efi-amd64, and live-build resolves this
+# list in a single apt run, so grub-pc cannot be here; BIOS installs fetch it
+# from the network instead (see /usr/libexec/aurora/calamares-bootloader-packages).
 grub-efi-amd64
 grub-efi-amd64-signed
 shim-signed
-grub-pc
