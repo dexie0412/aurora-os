@@ -22,7 +22,7 @@ Aurora OS is a reproducible build of a Debian 13 "trixie" desktop with a Windows
 2. **Hooks** run inside the image while it is being built. They brand `os-release`, fetch and install the Fluent themes from GitHub pinned by commit SHA, build the SDDM theme, set the Plymouth splash, generate GRUB fonts, configure the firewall, updates and Flathub, merge the colour scheme into `/etc/skel`, and stage the Calamares config.
 3. **`/etc/skel/.config`** holds the declarative KDE configuration: taskbar layout, shortcuts, KWin, colours, icons and default apps. Every new user, including the live user, starts with these files.
 4. **Look-and-feel packages** `org.aurora.desktop` and `org.aurora.desktop.dark` carry the same layout as a Plasma layout script. They are the fallback, applied by `aurora-firstlogin` the first time a user logs in.
-5. **Calamares** copies the live image to disk. It then installs the right GRUB package (UEFI with shim, or BIOS) from the ISO's own package pool, with no network needed, removes the live-only packages and writes the bootloader.
+5. **Calamares** copies the live image to disk. It then installs the right GRUB package: for UEFI (with shim) from the ISO's own package pool, offline; for BIOS, grub-pc is downloaded when online (otherwise the already-present grub-pc-bin is used), removes the live-only packages and writes the bootloader.
 6. **`build.sh`** first checks every package name against the real trixie archive, then brands the live boot menus, runs live-build and prints the ISO path, size and SHA256.
 
 ## 2. File tree
@@ -55,7 +55,7 @@ aurora-os/
     │   ├── 40-system.list.chroot            NetworkManager, PipeWire, CUPS, unattended-upgrades,
     │   │                                    ufw, open-vm-tools(-desktop), Mesa, GRUB -bin packages
     │   ├── 50-installer.list.chroot         Calamares
-    │   └── 60-pool.list.binary              grub-efi-amd64(+signed), shim-signed, grub-pc → ISO /pool
+    │   └── 60-pool.list.binary              grub-efi-amd64(+signed), shim-signed → ISO /pool (BIOS: grub-pc online)
     ├── package-lists.optional/              desktop extras, chromium.list, wine.list
     ├── hooks/normal/
     │   ├── 0100-aurora-branding.hook.chroot os-release / issue / lsb-release
